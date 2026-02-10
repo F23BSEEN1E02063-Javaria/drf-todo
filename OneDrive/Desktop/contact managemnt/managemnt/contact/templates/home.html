@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1>Welcome to the Contact Management App</h1>
+    <p class="lead">You can add, edit, view, and delete your contacts easily.</p>
+    <a href="{% url 'contact_list' %}" class="btn btn-primary">View Contacts</a>
+    <a href="{% url 'contact_add' %}" class="btn btn-success">Add New Contact</a>
+</div>
+{% endblock %}
