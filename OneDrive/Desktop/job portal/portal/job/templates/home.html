@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Welcome {{ user.username }}!</h2>
+<p>This is your dashboard.</p>
+
+<div>
+    <a href="{% url 'job_list' %}"><button>View Jobs</button></a>
+    {% if user.is_employer %}
+        <a href="{% url 'post_job' %}"><button>Post a Job</button></a>
+    {% endif %}
+</div>
+
+{% endblock %}

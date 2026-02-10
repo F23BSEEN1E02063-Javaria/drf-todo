@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Job List</h2>
+
+<!-- Filter Form -->
+<form method="get">
+    <input type="text" name="location" placeholder="Location">
+    <select name="job_type">
+        <option value="">All</option>
+        <option value="Full-time">Full-time</option>
+        <option value="Part-time">Part-time</option>
+    </select>
+    <button type="submit">Filter</button>
+</form>
+
+<table>
+<tr>
+<th>Title</th>
+<th>Description</th>
+<th>Location</th>
+<th>Type</th>
+<th>Experience</th>
+<th>Action</th>
+</tr>
+{% for job in jobs %}
+<tr>
+<td>{{ job.title }}</td>
+<td>{{ job.description }}</td>
+<td>{{ job.location }}</td>
+<td>{{ job.job_type }}</td>
+<td>{{ job.experience_required }}</td>
+<td>
+    <a href="{% url 'apply_job' job.id %}"><button>Apply</button></a>
+</td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

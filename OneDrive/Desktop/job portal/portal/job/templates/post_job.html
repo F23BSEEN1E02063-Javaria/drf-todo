@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Post a Job</h2>
+<form method="post">
+    {% csrf_token %}
+    <input type="text" name="title" placeholder="Job Title" required>
+    <textarea name="description" placeholder="Job Description" required></textarea>
+    <input type="text" name="location" placeholder="Location" required>
+
+    <select name="job_type">
+        <option value="Full-time">Full-time</option>
+        <option value="Part-time">Part-time</option>
+    </select>
+    <input type="number" name="salary" placeholder="salary" required>
+    <input type="number" name="experience_required" placeholder="Experience in years" required>
+    <button type="submit">Post Job</button>
+</form>
+{% endblock %}
