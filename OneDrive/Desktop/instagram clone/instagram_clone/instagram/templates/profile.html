@@ -1,0 +1,97 @@
+{% include "navbar.html" %}
+
+<!-- Profile Info -->
+<div class="profile" style="text-align:center;
+    padding:40px;
+    background:white;
+    margin:20px auto;
+    width:500px;
+    border-radius:12px;
+    box-shadow:0 0 15px rgba(0,0,0,0.1);">
+
+    <img src="{{ profile.profile_pic.url }}" width="120" style="border-radius:50%;object-fit:cover;">
+    <h2>{{ profile_user.username }}</h2>
+    <p>{{ profile.bio }}</p>
+
+    <!-- Stats with clickable followers/following -->
+    <p>
+        <b>{{ posts.count }}</b> posts |
+        <b>
+            <a href="#" onclick="document.getElementById('followers-modal').style.display='block';">
+                {{ followers_count }}
+            </a>
+        </b> followers |
+        <b>
+            <a href="#" onclick="document.getElementById('following-modal').style.display='block';">
+                {{ following_count }}
+            </a>
+        </b> following
+    </p>
+
+    <!-- Follow / Unfollow button -->
+    {% if request.user != profile_user %}
+        {% if is_following %}
+            <a href="{% url 'unfollow_user' profile_user.username %}">
+                <button style="padding:10px 25px;background:red;color:white;border:none;border-radius:8px;cursor:pointer;">
+                    Unfollow
+                </button>
+            </a>
+        {% else %}
+            <a href="{% url 'follow_user' profile_user.username %}">
+                <button style="padding:10px 25px;background:#3897f0;color:white;border:none;border-radius:8px;cursor:pointer;">
+                    Follow
+                </button>
+            </a>
+        {% endif %}
+    {% endif %}
+</div>
+
+<!-- Posts Grid -->
+<div class="grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:20px;">
+    {% for post in posts %}
+        <a href="{% url 'home' %}">
+            <img src="{{ post.image.url }}" style="width:100%;height:300px;object-fit:cover;border-radius:8px;transition: transform 0.2s;">
+        </a>
+    {% empty %}
+        <p style="text-align:center;">No posts yet</p>
+    {% endfor %}
+</div>
+
+<!-- Followers Modal -->
+<div id="followers-modal" style="display:none;position:fixed;top:10%;left:50%;transform:translateX(-50%);background:white;padding:20px;border-radius:10px;box-shadow:0 0 15px rgba(0,0,0,0.2);max-height:400px;overflow-y:auto;">
+    <h3>Followers</h3>
+    <button onclick="document.getElementById('followers-modal').style.display='none';">Close</button>
+    <ul>
+        {% for u in followers_list %}
+            <li><a href="{% url 'profile' u.username %}">{{ u.username }}</a></li>
+        {% empty %}
+            <li>No followers yet</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<!-- Following Modal -->
+<div id="following-modal" style="display:none;position:fixed;top:10%;left:50%;transform:translateX(-50%);background:white;padding:20px;border-radius:10px;box-shadow:0 0 15px rgba(0,0,0,0.2);max-height:400px;overflow-y:auto;">
+    <h3>Following</h3>
+    <button onclick="document.getElementById('following-modal').style.display='none';">Close</button>
+    <ul>
+        {% for u in following_list %}
+            <li><a href="{% url 'profile' u.username %}">{{ u.username }}</a></li>
+        {% empty %}
+            <li>Not following anyone yet</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<style>
+.grid img:hover {
+    transform: scale(1.05);
+    cursor: pointer;
+}
+.profile-stats a {
+    text-decoration: none;
+    color: #3897f0;
+    cursor: pointer;
+    font-weight: bold;
+}
+</style>

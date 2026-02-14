@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Home</title>
+<style>
+body {margin:0;font-family:Arial,sans-serif;background:#fafafa}
+
+/* Navbar */
+.nav {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 40px;
+    background:white;
+    border-bottom:1px solid #ddd;
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+.nav-left h2 a {
+    text-decoration:none;
+    color:black;
+}
+
+.nav-right a {
+    margin-left:20px;
+    text-decoration:none;
+    color:black;
+    font-weight:bold;
+    transition: color 0.2s;
+}
+
+.nav-right a:hover { color:#3897f0; }
+
+/* Post card */
+.post {
+    background:white;
+    padding:15px;
+    margin:20px auto;
+    width:500px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.post-header {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.post-header img {
+    border-radius:50%;
+    width:40px;
+    height:40px;
+    cursor:pointer;
+}
+
+.post-header a {
+    text-decoration:none;
+    color:black;
+    font-weight:bold;
+}
+
+.post-header a:hover {
+    color:#3897f0;
+}
+
+/* Media display */
+.post-media{
+    width:100%;
+    border-radius:10px;
+    margin-top:10px;
+}
+
+/* Action buttons */
+.actions {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:10px;
+}
+
+button.like-btn {
+    padding:8px 15px;
+    border:none;
+    background:#3897f0;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button.like-btn:hover {
+    background:#1877f2;
+}
+
+/* Comment input */
+.comment-input {
+    width:100%;
+    padding:8px;
+    margin-top:10px;
+    border-radius:8px;
+    border:1px solid #ddd;
+}
+
+/* Comments display */
+.comment {
+    margin-top:5px;
+}
+
+.comment b {
+    cursor:pointer;
+}
+
+.comment b:hover {
+    color:#3897f0;
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="nav">
+    <div class="nav-left">
+        <h2><a href="{% url 'home' %}">Instagram</a></h2>
+    </div>
+    <div class="nav-right">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'create_post' %}">Upload</a>
+        <a href="{% url 'notifications' %}">
+            Notifications {% if notifications_count %}({{ notifications_count }}){% endif %}
+        </a>
+
+        <a href="{% url 'profile' user_profile.user.username %}">
+            <img src="{{ user_profile.profile_pic.url }}" width="30" style="border-radius:50%;vertical-align:middle;">
+            {{ user_profile.user.username }}
+        </a>
+
+        <a href="{% url 'logout' %}">Logout</a>
+    </div>
+</div>
+
+<!-- Posts Loop -->
+{% for post in posts %}
+<div class="post">
+
+    <!-- Post Header -->
+    <div class="post-header">
+        <a href="{% url 'profile' post.user.username %}">
+            <img src="{{ post.user.profile.profile_pic.url }}">
+        </a>
+        <a href="{% url 'profile' post.user.username %}">
+            {{ post.user.username }}
+        </a>
+    </div>
+
+    <!-- Image -->
+    {% if post.image %}
+        <img class="post-media" src="{{ post.image.url }}">
+    {% endif %}
+
+    <!-- Video -->
+    {% if post.video %}
+        <video class="post-media" controls>
+            <source src="{{ post.video.url }}">
+            Your browser does not support video.
+        </video>
+    {% endif %}
+
+    <!-- Caption -->
+    <p>{{ post.caption }}</p>
+
+    <!-- Like Button -->
+    <div class="actions">
+        <form action="{% url 'like_post' post.id %}" method="POST">
+            {% csrf_token %}
+            <button class="like-btn">❤️ {{ post.likes.count }}</button>
+        </form>
+    </div>
+
+    <!-- Add Comment -->
+    <form action="{% url 'comment_post' post.id %}" method="POST">
+        {% csrf_token %}
+        <input class="comment-input" type="text" name="text" placeholder="Add a comment...">
+    </form>
+
+    <!-- Comments -->
+    {% for c in post.comments.all %}
+        <div class="comment">
+            <a href="{% url 'profile' c.user.username %}">
+                <b>{{ c.user.username }}</b>
+            </a>
+            {{ c.text }}
+        </div>
+    {% endfor %}
+
+</div>
+{% empty %}
+<h3 style="text-align:center;margin-top:50px;">Follow users to see posts</h3>
+{% endfor %}
+
+</body>
+</html>

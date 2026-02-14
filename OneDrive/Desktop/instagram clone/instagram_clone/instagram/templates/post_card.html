@@ -1,0 +1,59 @@
+<div class="post">
+
+    <!-- Post Header -->
+    <div class="post-header" style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <a href="{% url 'profile' post.user.username %}">
+            <img src="{{ post.user.profile.profile_pic.url }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+        </a>
+        <a href="{% url 'profile' post.user.username %}" style="text-decoration:none;font-weight:bold;color:black;">
+            {{ post.user.username }}
+        </a>
+    </div>
+
+    <!-- Post Image -->
+    <img src="{{ post.image.url }}" style="width:100%;border-radius:10px;margin-bottom:10px;">
+
+    <!-- Caption -->
+    <p>{{ post.caption }}</p>
+
+    <!-- Actions: Like -->
+    <form action="{% url 'like_post' post.id %}" method="POST" style="display:inline-block;">{% csrf_token %}
+        <button style="padding:8px 15px;border:none;background:#3897f0;color:white;border-radius:8px;cursor:pointer;">
+            ❤️ Like ({{ post.likes.count }})
+        </button>
+    </form>
+
+    <!-- Add Comment -->
+    <form action="{% url 'comment_post' post.id %}" method="POST" style="margin-top:10px;">
+        {% csrf_token %}
+        <input name="text" placeholder="Add a comment" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;">
+    </form>
+
+    <!-- Display Comments -->
+    <div class="comments" style="margin-top:10px;">
+        {% for c in post.comments.all %}
+            <b>
+                <a href="{% url 'profile' c.user.username %}" style="text-decoration:none;color:black;">
+                    {{ c.user.username }}
+                </a>
+            </b> {{ c.text }} <br>
+        {% endfor %}
+    </div>
+
+</div>
+
+<style>
+.post {
+    background:white;
+    padding:15px;
+    margin:20px auto;
+    width:500px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.post:hover {
+    transform: scale(1.01);
+}
+</style>
