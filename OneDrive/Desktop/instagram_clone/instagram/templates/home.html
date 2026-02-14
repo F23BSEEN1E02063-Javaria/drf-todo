@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Instagram</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #fafafa
+        }
+
+        /* Navbar */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px;
+            background: white;
+            border-bottom: 1px solid #dbdbdb;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-left h2 {
+            margin: 0;
+            font-family: 'Billabong', cursive;
+            font-size: 32px;
+            font-weight: 400;
+        }
+
+        .nav-left h2 a {
+            text-decoration: none;
+            color: black;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .nav-right a {
+            text-decoration: none;
+            color: black;
+            font-size: 24px;
+            transition: opacity 0.2s;
+        }
+
+        .nav-right a:hover {
+            opacity: 0.5
+        }
+
+        .nav-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-profile img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Main container */
+        .container {
+            max-width: 630px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Post card */
+        .post {
+            background: white;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            gap: 12px;
+        }
+
+        .post-header img {
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .post-header a {
+            text-decoration: none;
+            color: black;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .post-header a:hover {
+            color: #00376b
+        }
+
+        /* Media */
+        .post-media {
+            width: 100%;
+            max-height: 600px;
+            object-fit: cover;
+        }
+
+        /* Actions */
+        .post-actions {
+            padding: 8px 16px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .post-actions button {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            transition: opacity 0.2s;
+        }
+
+        .post-actions button:hover {
+            opacity: 0.5
+        }
+
+        .post-likes {
+            padding: 0 16px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Caption */
+        .post-caption {
+            padding: 0 16px;
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .post-caption a {
+            text-decoration: none;
+            color: black;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        /* Comments */
+        .post-comments {
+            padding: 0 16px;
+            font-size: 14px;
+        }
+
+        .comment {
+            margin: 4px 0;
+        }
+
+        .comment a {
+            text-decoration: none;
+            color: black;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        .comment a:hover {
+            color: #00376b
+        }
+
+        /* Comment input */
+        .comment-form {
+            border-top: 1px solid #efefef;
+            padding: 16px;
+            display: flex;
+        }
+
+        .comment-form input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .comment-form button {
+            background: none;
+            border: none;
+            color: #0095f6;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .comment-form button:hover {
+            color: #00376b
+        }
+
+        .post-time {
+            padding: 0 16px 12px;
+            font-size: 10px;
+            color: #8e8e8e;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <div class="nav">
+        <div class="nav-left">
+            <h2><a href="{% url 'home' %}">Instagram</a></h2>
+        </div>
+        <div class="nav-right">
+            <a href="{% url 'home' %}" title="Home">🏠</a>
+            <a href="{% url 'create_post' %}" title="Create">➕</a>
+            <a href="{% url 'notifications' %}" title="Notifications">
+                {% if notifications_count %}🔴{% else %}🔔{% endif %}
+            </a>
+            <a href="{% url 'profile' user_profile.user.username %}" class="nav-profile">
+                <img src="{{ user_profile.profile_pic.url }}">
+            </a>
+        </div>
+    </div>
+
+    <!-- Posts Container -->
+    <div class="container">
+        {% for post in posts %}
+        <div class="post">
+
+            <!-- Post Header -->
+            <div class="post-header">
+                <a href="{% url 'profile' post.user.username %}">
+                    <img src="{{ post.user.profile.profile_pic.url }}">
+                </a>
+                <a href="{% url 'profile' post.user.username %}">
+                    {{ post.user.username }}
+                </a>
+                {% if post.user.id != request.user.id %}
+                <form action="{% if post.user.id in following_users %}{% url 'unfollow_user' post.user.username %}{% else %}{% url 'follow_user' post.user.username %}{% endif %}" method="POST" style="margin-left:auto">
+                    {% csrf_token %}
+                    <button type="submit" style="background:{% if post.user.id in following_users %}#dbdbdb{% else %}#0095f6{% endif %};color:{% if post.user.id in following_users %}#262626{% else %}white{% endif %};border:none;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600">{% if post.user.id in following_users %}Following{% else %}Follow{% endif %}</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <!-- Media -->
+            {% if post.media_files.exists %}
+                {% for media in post.media_files.all %}
+                    {% if media.image %}
+                        <img class="post-media" src="{{ media.image.url }}">
+                    {% endif %}
+                    {% if media.video %}
+                        <video class="post-media" controls>
+                            <source src="{{ media.video.url }}">
+                        </video>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                {% if post.image %}
+                    <img class="post-media" src="{{ post.image.url }}">
+                {% endif %}
+                {% if post.video %}
+                    <video class="post-media" controls>
+                        <source src="{{ post.video.url }}">
+                    </video>
+                {% endif %}
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="post-actions">
+                <button onclick="likePost({{ post.id }})"><span id="like-icon-{{ post.id }}">{% if request.user in post.likes.all %}❤️{% else %}🤍{% endif %}</span></button>
+                <button onclick="document.querySelector('#comment-{{ post.id }}').focus()">💬</button>
+            </div>
+
+            <!-- Likes -->
+            <div class="post-likes" id="likes-{{ post.id }}">
+                {{ post.likes.count }} likes
+            </div>
+
+            <!-- Caption -->
+            {% if post.caption %}
+            <div class="post-caption">
+                <a href="{% url 'profile' post.user.username %}">{{ post.user.username }}</a>
+                {{ post.caption }}
+            </div>
+            {% endif %}
+
+            <!-- Comments -->
+            <div class="post-comments">
+                {% for c in post.comments.all|slice:":2" %}
+                <div class="comment">
+                    <a href="{% url 'profile' c.user.username %}">{{ c.user.username }}</a>
+                    {{ c.text }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Time -->
+            <div class="post-time">
+                {{ post.created|timesince }} ago
+            </div>
+
+            <!-- Add Comment -->
+            <form action="{% url 'comment_post' post.id %}" method="POST" class="comment-form">
+                {% csrf_token %}
+                <input id="comment-{{ post.id }}" type="text" name="text" placeholder="Add a comment..." required>
+                <button type="submit">Post</button>
+            </form>
+
+        </div>
+        {% empty %}
+        <div style="text-align:center;margin-top:100px;color:#8e8e8e">
+            <h2>Welcome to Instagram</h2>
+            <p>Follow people to see their posts</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        function likePost(postId) {
+            fetch(`/instagram/like/${postId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById(`like-icon-${postId}`).textContent = data.liked ? '❤️' : '🤍';
+                    document.getElementById(`likes-${postId}`).textContent = `${data.likes_count} likes`;
+                });
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,78 @@
+<div class="nav">
+    <h2><a href="{% url 'home' %}" style="text-decoration:none;color:black;">Instagram</a></h2>
+
+    <div class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'create_post' %}">Upload</a>
+        <a href="{% url 'notifications' %}">
+            Notifications
+            {% if notifications_count %}
+                <span class="notif-count">{{ notifications_count }}</span>
+            {% endif %}
+        </a>
+
+        {% if user_profile and user_profile.user.username %}
+        <a href="{% url 'profile' user_profile.user.username %}">
+            <img src="{{ user_profile.profile_pic.url }}" class="nav-profile-pic">
+            {{ user_profile.user.username }}
+        </a>
+        {% endif %}
+
+        <a href="{% url 'logout' %}">Logout</a>
+    </div>
+</div>
+
+
+<style>
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 40px;
+    background: white;
+    border-bottom: 1px solid #ddd;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.nav h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.nav-links a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: black;
+    font-weight: bold;
+    transition: color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.nav-links a:hover {
+    color: #3897f0;
+}
+
+/* Profile picture in navbar */
+.nav-profile-pic {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Notification count badge */
+.notif-count {
+    background: #ed4956;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 12px;
+    margin-left: 3px;
+}
+</style>

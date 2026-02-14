@@ -1,0 +1,461 @@
+<div class="post">
+
+    <!-- Post Header -->
+    <div class="post-header">
+        <a href="{% url 'profile' post.user.username %}">
+            <img src="{{ post.user.profile.profile_pic.url }}" class="profile-pic">
+        </a>
+        <a href="{% url 'profile' post.user.username %}" class="username">
+            {{ post.user.username }}
+        </a>
+    </div>
+
+    <!-- Media Carousel -->
+    {% if post.media_files.exists %}
+    <div class="media-carousel" id="carousel-{{ post.id }}">
+        <!-- Media Counter Badge -->
+        <div class="media-counter">
+            <span class="current-slide">1</span> / <span class="total-slides">{{ post.media_files.count }}</span>
+        </div>
+
+        <!-- Media Container -->
+        <div class="carousel-track">
+            {% for media in post.media_files.all %}
+            <div class="carousel-slide {% if forloop.first %}active{% endif %}">
+                {% if media.media_type == 'image' %}
+                <img src="{{ media.file.url }}" alt="Post media">
+                {% elif media.media_type == 'video' %}
+                <video controls>
+                    <source src="{{ media.file.url }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Navigation Arrows (only show if more than 1 media) -->
+        {% if post.media_files.count > 1 %}
+        <button class="carousel-btn prev" onclick="changeSlide({{ post.id }}, -1)">
+            <svg width="16" height="16" fill="white" viewBox="0 0 24 24">
+                <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+            </svg>
+        </button>
+        <button class="carousel-btn next" onclick="changeSlide({{ post.id }}, 1)">
+            <svg width="16" height="16" fill="white" viewBox="0 0 24 24">
+                <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+            </svg>
+        </button>
+
+        <!-- Dot Indicators -->
+        <div class="carousel-dots">
+            {% for media in post.media_files.all %}
+            <span class="dot {% if forloop.first %}active{% endif %}"
+                onclick="goToSlide({{ post.id }}, {{ forloop.counter0 }})"></span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% elif post.image %}
+    <!-- Fallback for old posts with single image -->
+    <div class="media-carousel">
+        <img src="{{ post.image.url }}" style="width:100%;border-radius:10px;">
+    </div>
+    {% endif %}
+
+    <!-- Caption -->
+    {% if post.caption %}
+    <div class="caption">
+        <a href="{% url 'profile' post.user.username %}" class="caption-username">{{ post.user.username }}</a>
+        <span class="caption-text">{{ post.caption }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Actions: Like -->
+    <div class="post-actions">
+        <form action="{% url 'like_post' post.id %}" method="POST" style="display:inline-block;">
+            {% csrf_token %}
+            <button class="like-btn">
+                {% if request.user in post.likes.all %}
+                ❤️
+                {% else %}
+                🤍
+                {% endif %}
+                <span>{{ post.likes.count }}</span>
+            </button>
+        </form>
+        <span class="post-time">{{ post.created|timesince }} ago</span>
+    </div>
+
+    <!-- Add Comment -->
+    <form action="{% url 'comment_post' post.id %}" method="POST" class="comment-form">
+        {% csrf_token %}
+        <input name="text" placeholder="Add a comment..." class="comment-input">
+        <button type="submit" class="comment-submit">Post</button>
+    </form>
+
+    <!-- Display Comments -->
+    <div class="comments">
+        {% for c in post.comments.all %}
+        <div class="comment">
+            <a href="{% url 'profile' c.user.username %}" class="comment-username">
+                {{ c.user.username }}
+            </a>
+            <span class="comment-text">{{ c.text }}</span>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<style>
+    .post {
+        background: white;
+        margin: 20px auto;
+        max-width: 614px;
+        border: 1px solid #dbdbdb;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .post-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    .profile-pic {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #dbdbdb;
+    }
+
+    .username {
+        text-decoration: none;
+        font-weight: 600;
+        color: #262626;
+        font-size: 14px;
+    }
+
+    .username:hover {
+        text-decoration: underline;
+    }
+
+    /* Carousel Styles */
+    .media-carousel {
+        position: relative;
+        width: 100%;
+        background: #000;
+        aspect-ratio: 1 / 1;
+        overflow: hidden;
+    }
+
+    .media-counter {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 16px;
+        font-size: 13px;
+        font-weight: 600;
+        z-index: 10;
+        backdrop-filter: blur(10px);
+    }
+
+    .carousel-track {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .carousel-slide {
+        min-width: 100%;
+        height: 100%;
+        display: none;
+    }
+
+    .carousel-slide.active {
+        display: block;
+    }
+
+    .carousel-slide img,
+    .carousel-slide video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .carousel-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.5);
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: all 0.2s;
+        backdrop-filter: blur(5px);
+    }
+
+    .carousel-btn:hover {
+        background: rgba(0, 0, 0, 0.7);
+        transform: translateY(-50%) scale(1.1);
+    }
+
+    .carousel-btn.prev {
+        left: 12px;
+    }
+
+    .carousel-btn.next {
+        right: 12px;
+    }
+
+    .carousel-dots {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 6px;
+        z-index: 10;
+    }
+
+    .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .dot.active {
+        background: white;
+        width: 8px;
+        height: 8px;
+    }
+
+    .dot:hover {
+        background: rgba(255, 255, 255, 0.8);
+    }
+
+    /* Caption */
+    .caption {
+        padding: 12px 16px 8px;
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+    .caption-username {
+        font-weight: 600;
+        color: #262626;
+        text-decoration: none;
+        margin-right: 6px;
+    }
+
+    .caption-username:hover {
+        text-decoration: underline;
+    }
+
+    .caption-text {
+        color: #262626;
+    }
+
+    /* Post Actions */
+    .post-actions {
+        padding: 6px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .like-btn {
+        border: none;
+        background: transparent;
+        font-size: 20px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: background 0.2s;
+    }
+
+    .like-btn:hover {
+        background: #f0f0f0;
+    }
+
+    .like-btn span {
+        font-size: 14px;
+        font-weight: 600;
+        color: #262626;
+    }
+
+    .post-time {
+        font-size: 12px;
+        color: #8e8e8e;
+        margin-left: auto;
+    }
+
+    /* Comment Form */
+    .comment-form {
+        display: flex;
+        padding: 6px 16px;
+        border-top: 1px solid #efefef;
+        gap: 8px;
+    }
+
+    .comment-input {
+        flex: 1;
+        border: none;
+        outline: none;
+        padding: 8px 0;
+        font-size: 14px;
+        color: #262626;
+    }
+
+    .comment-input::placeholder {
+        color: #8e8e8e;
+    }
+
+    .comment-submit {
+        border: none;
+        background: transparent;
+        color: #0095f6;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .comment-submit:hover {
+        color: #00376b;
+    }
+
+    /* Comments */
+    .comments {
+        padding: 0 16px 12px;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .comment {
+        margin-bottom: 8px;
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+    .comment-username {
+        font-weight: 600;
+        color: #262626;
+        text-decoration: none;
+        margin-right: 6px;
+    }
+
+    .comment-username:hover {
+        text-decoration: underline;
+    }
+
+    .comment-text {
+        color: #262626;
+    }
+
+    /* Scrollbar styling for comments */
+    .comments::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .comments::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+
+    .comments::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 3px;
+    }
+
+    .comments::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+</style>
+
+<script>
+    // Carousel functionality
+    const carouselStates = {};
+
+    function initCarousel(postId) {
+        if (!carouselStates[postId]) {
+            carouselStates[postId] = { currentSlide: 0 };
+        }
+    }
+
+    function changeSlide(postId, direction) {
+        initCarousel(postId);
+        const carousel = document.getElementById('carousel-' + postId);
+        const slides = carousel.querySelectorAll('.carousel-slide');
+        const dots = carousel.querySelectorAll('.dot');
+        const currentSlideSpan = carousel.querySelector('.current-slide');
+
+        let currentIndex = carouselStates[postId].currentSlide;
+
+        // Hide current slide
+        slides[currentIndex].classList.remove('active');
+        dots[currentIndex].classList.remove('active');
+
+        // Calculate new index
+        currentIndex += direction;
+        if (currentIndex >= slides.length) currentIndex = 0;
+        if (currentIndex < 0) currentIndex = slides.length - 1;
+
+        // Show new slide
+        slides[currentIndex].classList.add('active');
+        dots[currentIndex].classList.add('active');
+        currentSlideSpan.textContent = currentIndex + 1;
+
+        carouselStates[postId].currentSlide = currentIndex;
+    }
+
+    function goToSlide(postId, slideIndex) {
+        initCarousel(postId);
+        const carousel = document.getElementById('carousel-' + postId);
+        const slides = carousel.querySelectorAll('.carousel-slide');
+        const dots = carousel.querySelectorAll('.dot');
+        const currentSlideSpan = carousel.querySelector('.current-slide');
+
+        let currentIndex = carouselStates[postId].currentSlide;
+
+        // Hide current slide
+        slides[currentIndex].classList.remove('active');
+        dots[currentIndex].classList.remove('active');
+
+        // Show new slide
+        slides[slideIndex].classList.add('active');
+        dots[slideIndex].classList.add('active');
+        currentSlideSpan.textContent = slideIndex + 1;
+
+        carouselStates[postId].currentSlide = slideIndex;
+    }
+
+    // Initialize all carousels on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const carousels = document.querySelectorAll('.media-carousel');
+        carousels.forEach(carousel => {
+            const postId = carousel.id.replace('carousel-', '');
+            initCarousel(postId);
+        });
+    });
+</script>

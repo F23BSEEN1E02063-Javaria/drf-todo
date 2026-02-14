@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Notifications</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fafafa;
+}
+
+h2 {
+    text-align: center;
+    padding: 20px 0;
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+}
+
+/* Notification card */
+.note {
+    background: white;
+    margin: 15px auto;
+    padding: 12px 20px;
+    width: 500px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+}
+
+.note:hover {
+    background: #f0f2f5;
+}
+
+.note-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.note-left img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.note-left a {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+
+.note-left a:hover {
+    color: #3897f0;
+}
+
+.note-small {
+    color: #999;
+    font-size: 12px;
+}
+
+/* No notifications */
+.no-notes {
+    text-align: center;
+    margin-top: 50px;
+    color: #666;
+}
+</style>
+</head>
+<body>
+
+{% include "navbar.html" %}
+
+<h2>Notifications</h2>
+
+{% for n in notes %}
+<div class="note">
+    <div class="note-left">
+        <a href="{% url 'profile' n.sender.username %}">
+            <img src="{{ n.sender.profile.profile_pic.url }}">
+        </a>
+        <a href="{% url 'profile' n.sender.username %}">
+            <b>{{ n.sender.username }}</b>
+        </a>
+        {% if n.type == "like" %} ❤️ liked your post
+        {% elif n.type == "comment" %} 💬 commented on your post
+        {% elif n.type == "follow" %} 👤 started following you
+        {% endif %}
+    </div>
+    <div class="note-small">{{ n.created|date:"M d, Y H:i" }}</div>
+</div>
+{% empty %}
+<div class="no-notes">
+    <h3>No notifications</h3>
+</div>
+{% endfor %}
+
+</body>
+</html>
